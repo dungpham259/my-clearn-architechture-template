@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "807455652845",
+    "project_id": "my-voice-memory-app",
+    "storage_bucket": "my-voice-memory-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:807455652845:android:8711bcfe49f339e38d05e4",
+        "android_client_info": {
+          "package_name": "com.voicememory.voice_memory"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "807455652845-dml1alqjup5niri58klr9ruklafveemg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.voicememory.voice_memory",
+            "certificate_hash": "aed46103b3a2e8637e99c83954adef7ca0f5c5d6"
+          }
+        },
+        {
+          "client_id": "807455652845-l3b3ap893g6lte00um8tif4e1lk080as.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAZGHWLYBXOlKTpuhpJsurBiRBHx2QU73k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "807455652845-l3b3ap893g6lte00um8tif4e1lk080as.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "807455652845-sa2d1vs8behdfl7tdjutelc0gpfnv19n.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.voicememory.voiceMemory"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,17 @@
+import 'package:voice_memory/app_core/use_case/use_case.dart';
+import 'package:voice_memory/domain/repositories/cloud_repository.dart';
+
+class DeleteFromCloudUseCase implements UseCase<void, String> {
+  final CloudRepository repository;
+
+  DeleteFromCloudUseCase(this.repository);
+
+  @override
+  Future<void> call(String recordingId) async {
+    final result = await repository.deleteFromCloud(recordingId);
+    result.fold(
+      (failure) => throw failure,
+      (success) => success,
+    );
+  }
+}
