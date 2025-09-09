@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:dartz/dartz.dart';
+import 'package:injectable/injectable.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:record/record.dart';
 import 'package:uuid/uuid.dart';
@@ -9,6 +10,7 @@ import 'package:voice_memory/data/data_sources/local/local_data_source.dart';
 import 'package:voice_memory/domain/entities/audio_recording.dart';
 import 'package:voice_memory/domain/repositories/audio_repository.dart';
 
+@LazySingleton(as: AudioRepository)
 class AudioRepositoryImpl implements AudioRepository {
   final LocalDataSource localDataSource;
   final AudioRecorder audioRecorder;

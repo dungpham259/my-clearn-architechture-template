@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:injectable/injectable.dart';
 import 'package:voice_memory/data/data_sources/network/models/responses/user_response.dart';
 
 abstract class FirebaseDataSource {
@@ -27,6 +28,7 @@ abstract class FirebaseDataSource {
   Stream<double> getDownloadProgress(String recordingId);
 }
 
+@LazySingleton(as: FirebaseDataSource)
 class FirebaseDataSourceImpl implements FirebaseDataSource {
   final firebase_auth.FirebaseAuth _firebaseAuth;
   final FirebaseStorage _firebaseStorage;

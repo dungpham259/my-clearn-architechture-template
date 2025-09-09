@@ -1,19 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
 import 'package:voice_memory/app_core/bases/base_bloc.dart';
-import 'package:voice_memory/app_core/di/injection.dart';
 import 'package:voice_memory/presentation/globals/global_states/auth/auth_bloc.dart';
 import 'package:voice_memory/presentation/globals/global_states/auth/auth_state.dart';
 import 'package:voice_memory/presentation/pages/splash/bloc/splash_event.dart';
 import 'package:voice_memory/presentation/pages/splash/bloc/splash_state.dart';
 
+@injectable
 class SplashBloc extends BaseBloc<SplashEvent, SplashState> {
   final AuthBloc _authBloc;
   Timer? _timer;
 
-  SplashBloc({AuthBloc? authBloc})
-      : _authBloc = authBloc ?? getIt<AuthBloc>(),
+  SplashBloc({required AuthBloc authBloc})
+      : _authBloc = authBloc,
         super(const SplashState.initial()) {
     on<SplashStarted>(_onStarted);
     on<NavigateToHome>(_onNavigateToHome);

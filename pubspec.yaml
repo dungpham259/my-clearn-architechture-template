@@ -20,11 +20,11 @@ dependencies:
   flutter_bloc: ^9.1.1
 
   # Dependency Injection
-  get_it: ^8.0.2
-  injectable: ^2.5.0
+  get_it: ^8.2.0
+  injectable: ^2.5.1
 
   # Navigation
-  go_router: ^14.6.2
+  go_router: ^16.2.1
 
   # Audio Handling
   record: ^6.1.1

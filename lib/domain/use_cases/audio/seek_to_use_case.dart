@@ -1,3 +1,4 @@
+import 'package:injectable/injectable.dart';
 import 'package:voice_memory/app_core/use_case/use_case.dart';
 import 'package:voice_memory/domain/repositories/audio_repository.dart';
 
@@ -7,6 +8,7 @@ class SeekToParams {
   SeekToParams({required this.position});
 }
 
+@lazySingleton
 class SeekToUseCase implements UseCase<void, SeekToParams> {
   final AudioRepository repository;
 

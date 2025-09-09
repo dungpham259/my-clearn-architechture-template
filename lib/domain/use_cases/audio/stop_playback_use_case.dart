@@ -1,6 +1,8 @@
+import 'package:injectable/injectable.dart';
 import 'package:voice_memory/app_core/use_case/use_case.dart';
 import 'package:voice_memory/domain/repositories/audio_repository.dart';
 
+@lazySingleton
 class StopPlaybackUseCase implements UseCase<void, NoParams> {
   final AudioRepository repository;
 

@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:voice_memory/app_core/constants/app_constants.dart';
 import 'package:voice_memory/app_core/utils/date_utils.dart';
+import 'package:voice_memory/presentation/globals/global_states/auth/auth_bloc.dart';
+import 'package:voice_memory/presentation/globals/global_states/auth/auth_event.dart';
+import 'package:voice_memory/presentation/globals/global_states/auth/auth_state.dart';
 import 'package:voice_memory/presentation/pages/home/bloc/home_bloc.dart';
 import 'package:voice_memory/presentation/pages/home/bloc/home_event.dart';
 import 'package:voice_memory/presentation/pages/home/bloc/home_state.dart';
@@ -36,22 +39,107 @@ class _HomePageState extends State<HomePage> {
             onPressed: () {
               // TODO: Implement search
             },
+            tooltip: 'Search',
           ),
           BlocBuilder<HomeBloc, HomeState>(
             builder: (context, state) {
               final isSyncing = state is HomeLoaded && state.isSyncing;
               return IconButton(
-                icon: isSyncing 
+                icon: isSyncing
                     ? const SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.cloud_sync),
-                onPressed: isSyncing ? null : () {
-                  context.read<HomeBloc>().add(const HomeEvent.syncRecordings());
-                },
+                onPressed: isSyncing
+                    ? null
+                    : () {
+                        context.read<HomeBloc>().add(const HomeEvent.syncRecordings());
+                      },
                 tooltip: 'Sync with Cloud',
+              );
+            },
+          ),
+          BlocBuilder<AuthBloc, AuthState>(
+            builder: (context, authState) {
+              final user = authState.user;
+              return PopupMenuButton<String>(
+                icon: const Icon(Icons.account_circle),
+                tooltip: 'User Menu',
+                onSelected: (value) {
+                  switch (value) {
+                    case 'logout':
+                      _showLogoutDialog(context);
+                      break;
+                    case 'profile':
+                      // TODO: Navigate to profile
+                      break;
+                    case 'settings':
+                      // TODO: Navigate to settings
+                      break;
+                  }
+                },
+                itemBuilder: (context) => [
+                  // User info header
+                  PopupMenuItem(
+                    enabled: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          user?.displayName ?? user?.email ?? 'User',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        if (user?.email != null)
+                          Text(
+                            user?.email ?? '',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        const SizedBox(height: 8),
+                        const Divider(height: 1),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'profile',
+                    child: Row(
+                      children: [
+                        Icon(Icons.person),
+                        SizedBox(width: 12),
+                        Text('Profile'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'settings',
+                    child: Row(
+                      children: [
+                        Icon(Icons.settings),
+                        SizedBox(width: 12),
+                        Text('Settings'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuDivider(),
+                  const PopupMenuItem(
+                    value: 'logout',
+                    child: Row(
+                      children: [
+                        Icon(Icons.logout, color: Colors.red),
+                        SizedBox(width: 12),
+                        Text('Logout', style: TextStyle(color: Colors.red)),
+                      ],
+                    ),
+                  ),
+                ],
               );
             },
           ),
@@ -75,7 +163,16 @@ class _HomePageState extends State<HomePage> {
           return state.when(
             initial: () => const Center(child: Text('Chào mừng đến với Voice Memory!')),
             loading: () => const Center(child: CircularProgressIndicator()),
-            loaded: (recordings, isRecording, currentRecordingId, recordingDuration, isPlaying, playingRecordingId, playbackPosition, playbackDuration, isSyncing, uploadingRecordingId) {
+            loaded: (recordings,
+                isRecording,
+                currentRecordingId,
+                recordingDuration,
+                isPlaying,
+                playingRecordingId,
+                playbackPosition,
+                playbackDuration,
+                isSyncing,
+                uploadingRecordingId) {
               return Column(
                 children: [
                   // Recording Controls
@@ -103,9 +200,9 @@ class _HomePageState extends State<HomePage> {
                           Text(
                             AppDateUtils.formatDuration(recordingDuration),
                             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              color: Colors.red,
-                              fontWeight: FontWeight.bold,
-                            ),
+                                  color: Colors.red,
+                                  fontWeight: FontWeight.bold,
+                                ),
                           ),
                           SizedBox(height: 16.h),
                         ],
@@ -121,7 +218,7 @@ class _HomePageState extends State<HomePage> {
                       ],
                     ),
                   ),
-                  
+
                   // Recordings List
                   Expanded(
                     child: recordings.isEmpty
@@ -138,15 +235,15 @@ class _HomePageState extends State<HomePage> {
                                 Text(
                                   'Chưa có ghi âm nào',
                                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    color: Colors.grey,
-                                  ),
+                                        color: Colors.grey,
+                                      ),
                                 ),
                                 SizedBox(height: 8.h),
                                 Text(
                                   'Nhấn nút ghi âm để bắt đầu',
                                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: Colors.grey,
-                                  ),
+                                        color: Colors.grey,
+                                      ),
                                 ),
                               ],
                             ),
@@ -156,50 +253,55 @@ class _HomePageState extends State<HomePage> {
                             itemCount: recordings.length,
                             itemBuilder: (context, index) {
                               final recording = recordings[index];
-                              final isCurrentlyPlaying = isPlaying && playingRecordingId == recording.id;
+                              final isCurrentlyPlaying =
+                                  isPlaying && playingRecordingId == recording.id;
                               final isCurrentlyUploading = uploadingRecordingId == recording.id;
-                              
+
                               return EnhancedRecordingItem(
                                 recording: recording,
                                 isPlaying: isCurrentlyPlaying,
-                                currentPosition: isCurrentlyPlaying ? playbackPosition : Duration.zero,
+                                currentPosition:
+                                    isCurrentlyPlaying ? playbackPosition : Duration.zero,
                                 totalDuration: recording.duration,
                                 onPlay: () {
                                   context.read<HomeBloc>().add(
-                                    HomeEvent.playRecording(recording.id),
-                                  );
+                                        HomeEvent.playRecording(recording.id),
+                                      );
                                 },
                                 onPause: () {
                                   context.read<HomeBloc>().add(
-                                    const HomeEvent.pausePlayback(),
-                                  );
+                                        const HomeEvent.pausePlayback(),
+                                      );
                                 },
                                 onStop: () {
                                   context.read<HomeBloc>().add(
-                                    const HomeEvent.stopPlayback(),
-                                  );
+                                        const HomeEvent.stopPlayback(),
+                                      );
                                 },
                                 onSeek: (position) {
                                   context.read<HomeBloc>().add(
-                                    HomeEvent.seekTo(position),
-                                  );
+                                        HomeEvent.seekTo(position),
+                                      );
                                 },
                                 onDelete: () {
                                   context.read<HomeBloc>().add(
-                                    HomeEvent.deleteRecording(recording.id),
-                                  );
+                                        HomeEvent.deleteRecording(recording.id),
+                                      );
                                 },
                                 onShare: () {
                                   // TODO: Implement share functionality
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Share functionality coming soon!')),
+                                    const SnackBar(
+                                        content: Text('Share functionality coming soon!')),
                                   );
                                 },
-                                onUploadToCloud: recording.cloudUrl == null && !isCurrentlyUploading ? () {
-                                  context.read<HomeBloc>().add(
-                                    HomeEvent.uploadRecording(recording),
-                                  );
-                                } : null,
+                                onUploadToCloud: recording.cloudUrl == null && !isCurrentlyUploading
+                                    ? () {
+                                        context.read<HomeBloc>().add(
+                                              HomeEvent.uploadRecording(recording),
+                                            );
+                                      }
+                                    : null,
                               );
                             },
                           ),
@@ -227,8 +329,8 @@ class _HomePageState extends State<HomePage> {
                       message,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.grey,
-                      ),
+                            color: Colors.grey,
+                          ),
                     ),
                     const SizedBox(height: 16),
                     ElevatedButton(
@@ -244,6 +346,36 @@ class _HomePageState extends State<HomePage> {
           );
         },
       ),
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: const Text('Đăng xuất'),
+          content: const Text('Bạn có chắc chắn muốn đăng xuất?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+              },
+              child: const Text('Hủy'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+                context.read<AuthBloc>().add(const AuthEvent.signOut());
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.red,
+              ),
+              child: const Text('Đăng xuất'),
+            ),
+          ],
+        );
+      },
     );
   }
 }

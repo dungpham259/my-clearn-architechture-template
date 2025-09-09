@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
 import 'package:voice_memory/app_core/bases/base_bloc.dart';
 import 'package:voice_memory/app_core/exception/app_exception.dart';
 import 'package:voice_memory/domain/repositories/auth_repository.dart';
 import 'package:voice_memory/presentation/globals/global_states/auth/auth_event.dart';
 import 'package:voice_memory/presentation/globals/global_states/auth/auth_state.dart';
 
+@lazySingleton
 class AuthBloc extends BaseBloc<AuthEvent, AuthState> {
   final AuthRepository _authRepository;
   StreamSubscription<dynamic>? _authStateSubscription;
@@ -56,26 +58,29 @@ class AuthBloc extends BaseBloc<AuthEvent, AuthState> {
   }
 
   Future<void> _onSignInWithEmail(SignInWithEmail event, Emitter<AuthState> emit) async {
-    emit(state.copyWith(status: AuthStatus.loading));
-
-    try {
-      final result = await _authRepository.signInWithEmail(event.email, event.password);
-      result.fold(
-        (error) => emit(state.copyWith(
+    await runBlocCatching(
+      action: () async {
+        showLoading();
+        final result = await _authRepository.signInWithEmail(event.email, event.password);
+        result.fold(
+          (error) => emit(state.copyWith(
+            status: AuthStatus.error,
+            error: error,
+          )),
+          (user) => emit(state.copyWith(
+            status: AuthStatus.authenticated,
+            user: user,
+          )),
+        );
+      },
+      onError: (e, s) {
+        emit(state.copyWith(
           status: AuthStatus.error,
-          error: error,
-        )),
-        (user) => emit(state.copyWith(
-          status: AuthStatus.authenticated,
-          user: user,
-        )),
-      );
-    } catch (e) {
-      emit(state.copyWith(
-        status: AuthStatus.error,
-        error: UnknownException(message: e.toString()),
-      ));
-    }
+          error: UnknownException(message: e.toString()),
+        ));
+      },
+      onFinally: hideLoading,
+    );
   }
 
   Future<void> _onSignInWithGoogle(SignInWithGoogle event, Emitter<AuthState> emit) async {
@@ -105,7 +110,8 @@ class AuthBloc extends BaseBloc<AuthEvent, AuthState> {
     emit(state.copyWith(status: AuthStatus.loading));
 
     try {
-      final result = await _authRepository.signUpWithEmail(event.email, event.password, event.displayName);
+      final result =
+          await _authRepository.signUpWithEmail(event.email, event.password, event.displayName);
       result.fold(
         (error) => emit(state.copyWith(
           status: AuthStatus.error,
@@ -125,26 +131,28 @@ class AuthBloc extends BaseBloc<AuthEvent, AuthState> {
   }
 
   Future<void> _onSignOut(SignOut event, Emitter<AuthState> emit) async {
-    emit(state.copyWith(status: AuthStatus.loading));
-
-    try {
-      final result = await _authRepository.signOut();
-      result.fold(
-        (error) => emit(state.copyWith(
-          status: AuthStatus.error,
-          error: error,
-        )),
-        (_) => emit(state.copyWith(
-          status: AuthStatus.unauthenticated,
-          user: null,
-        )),
-      );
-    } catch (e) {
-      emit(state.copyWith(
-        status: AuthStatus.error,
-        error: UnknownException(message: e.toString()),
-      ));
-    }
+    await runBlocCatching(
+        action: () async {
+          showLoading();
+          final result = await _authRepository.signOut();
+          result.fold(
+            (error) => emit(state.copyWith(
+              status: AuthStatus.error,
+              error: error,
+            )),
+            (_) => emit(state.copyWith(
+              status: AuthStatus.unauthenticated,
+              user: null,
+            )),
+          );
+        },
+        onError: (e, s) {
+          emit(state.copyWith(
+            status: AuthStatus.error,
+            error: UnknownException(message: e.toString()),
+          ));
+        },
+        onFinally: hideLoading);
   }
 
   void _onUserChanged(UserChanged event, Emitter<AuthState> emit) {

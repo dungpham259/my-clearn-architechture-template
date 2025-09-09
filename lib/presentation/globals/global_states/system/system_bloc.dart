@@ -2,17 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
 import 'package:voice_memory/app_core/bases/base_bloc.dart';
 import 'package:voice_memory/presentation/globals/global_states/system/system_event.dart';
 import 'package:voice_memory/presentation/globals/global_states/system/system_state.dart';
 
+@lazySingleton
 class SystemBloc extends BaseBloc<SystemEvent, SystemState> {
-  SystemBloc({
-    ThemeMode? themeMode,
-    Locale? locale,
-  }) : super(SystemState(
-          themeMode: themeMode ?? ThemeMode.system,
-          locale: locale ?? const Locale('vi', 'VN'),
+  SystemBloc() : super(const SystemState(
+          themeMode: ThemeMode.system,
+          locale: Locale('vi', 'VN'),
         )) {
     on<SystemThemeChanged>(_onThemeChanged);
     on<SystemLanguageChanged>(_onLanguageChanged);

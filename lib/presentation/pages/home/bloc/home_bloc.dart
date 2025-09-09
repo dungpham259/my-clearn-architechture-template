@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
 import 'package:voice_memory/app_core/bases/base_bloc.dart';
 import 'package:voice_memory/app_core/use_case/use_case.dart';
 import 'package:voice_memory/domain/entities/audio_recording.dart';
@@ -20,6 +21,7 @@ import 'package:voice_memory/domain/use_cases/cloud/upload_recording_use_case.da
 import 'package:voice_memory/presentation/pages/home/bloc/home_event.dart';
 import 'package:voice_memory/presentation/pages/home/bloc/home_state.dart';
 
+@injectable
 class HomeBloc extends BaseBloc<HomeEvent, HomeState> {
   final GetRecordingsUseCase getRecordingsUseCase;
   final StartRecordingUseCase startRecordingUseCase;

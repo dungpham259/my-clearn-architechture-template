@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:injectable/injectable.dart';
 import 'package:voice_memory/app_core/exception/app_exception.dart';
 import 'package:voice_memory/data/data_sources/local/local_data_source.dart';
 import 'package:voice_memory/data/data_sources/network/firebase_data_source.dart';
@@ -6,6 +7,7 @@ import 'package:voice_memory/data/data_sources/network/models/responses/user_res
 import 'package:voice_memory/domain/entities/user.dart';
 import 'package:voice_memory/domain/repositories/auth_repository.dart';
 
+@LazySingleton(as: AuthRepository)
 class AuthRepositoryImpl implements AuthRepository {
   final FirebaseDataSource remoteDataSource;
   final LocalDataSource localDataSource;

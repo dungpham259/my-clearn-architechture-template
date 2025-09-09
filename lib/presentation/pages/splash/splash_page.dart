@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:voice_memory/presentation/navigation/app_router.dart';
+import 'package:voice_memory/presentation/navigation/auth_navigation_guard.dart';
 import 'package:voice_memory/presentation/pages/splash/bloc/splash_bloc.dart';
 import 'package:voice_memory/presentation/pages/splash/bloc/splash_event.dart';
 import 'package:voice_memory/presentation/pages/splash/bloc/splash_state.dart';
@@ -27,8 +27,8 @@ class _SplashPageState extends State<SplashPage> {
       listener: (context, state) {
         state.when(
           initial: () {},
-          navigateToHome: () => context.go(AppRouter.home),
-          navigateToSignIn: () => context.go(AppRouter.signIn),
+          navigateToHome: () => context.go(AppRoutes.home),
+          navigateToSignIn: () => context.go(AppRoutes.signIn),
         );
       },
       child: Scaffold(

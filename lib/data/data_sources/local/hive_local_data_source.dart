@@ -1,4 +1,5 @@
 import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:injectable/injectable.dart';
 import 'package:voice_memory/app_core/constants/app_constants.dart';
 import 'package:voice_memory/data/data_sources/local/local_data_source.dart';
 import 'package:voice_memory/domain/entities/audio_recording.dart';

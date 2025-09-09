@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:voice_memory/app_core/di/injection.dart';
 import 'package:voice_memory/presentation/globals/global_states/auth/auth_bloc.dart';
 import 'package:voice_memory/presentation/globals/global_states/auth/auth_state.dart';
+import 'package:voice_memory/presentation/navigation/auth_navigation_guard.dart';
 import 'package:voice_memory/presentation/pages/auth/sign_in_page.dart';
 import 'package:voice_memory/presentation/pages/auth/sign_up_page.dart';
 import 'package:voice_memory/presentation/pages/home/bloc/home_bloc.dart';
@@ -15,95 +16,91 @@ import 'package:voice_memory/presentation/pages/splash/bloc/splash_bloc.dart';
 import 'package:voice_memory/presentation/pages/splash/splash_page.dart';
 
 class GoRouterRefreshStream extends ChangeNotifier {
-  late final StreamSubscription<dynamic> _subscription;
+  StreamSubscription<dynamic>? _subscription;
+  bool _disposed = false;
 
   GoRouterRefreshStream(Stream<dynamic> stream) {
-    _subscription = stream.asBroadcastStream().listen((_) {
-      notifyListeners();
-    });
+    _subscription = stream.asBroadcastStream().listen(
+      (_) {
+        if (!_disposed) {
+          notifyListeners();
+        }
+      },
+      onError: (error) {
+        debugPrint('GoRouterRefreshStream error: $error');
+      },
+    );
   }
 
   @override
   void dispose() {
-    _subscription.cancel();
+    _disposed = true;
+    _subscription?.cancel();
+    _subscription = null;
     super.dispose();
   }
 }
 
 class AppRouter {
-  static const String splash = '/splash';
-  static const String onboarding = '/onboarding';
-  static const String signIn = '/sign-in';
-  static const String signUp = '/sign-up';
-  static const String home = '/home';
-  static const String recordingDetail = '/recording-detail';
-  static const String settings = '/settings';
-  static const String profile = '/profile';
-  static const String tags = '/tags';
-  static const String search = '/search';
-  static const String recordingPlayer = '/recording-player';
-  static const String cloudSync = '/cloud-sync';
+  static GoRouter? _instance;
 
-  static GoRouter create(AuthBloc authBloc) => GoRouter(
-        initialLocation: splash,
+  static GoRouter create(AuthBloc authBloc) {
+    // Singleton pattern to ensure only one instance of GoRouter
+    _instance ??= _createRouter(authBloc);
+    return _instance!;
+  }
+
+  // For testing purposes to reset the router instance
+  static void reset() {
+    _instance = null;
+  }
+
+  static GoRouter _createRouter(AuthBloc authBloc) => GoRouter(
+        initialLocation: AppRoutes.splash,
         refreshListenable: GoRouterRefreshStream(authBloc.stream),
         redirect: (context, state) {
-          final authStatus = authBloc.state.status;
-
-          final String location = state.matchedLocation;
-          final bool atSplash = location == splash;
-          final bool atAuth = location == signIn || location == signUp || location == onboarding;
-
-          // Keep Splash visible; SplashPage will navigate after a short delay
-          if (atSplash) {
-            return null;
-          }
-
-          switch (authStatus) {
-            case AuthStatus.initial:
-            case AuthStatus.loading:
-              return splash;
-            case AuthStatus.authenticated:
-              return atAuth ? home : null;
-            case AuthStatus.unauthenticated:
-              return atAuth ? null : signIn;
-            case AuthStatus.error:
-              return signIn;
+          try {
+            final authState = authBloc.state;
+            return AuthNavigationGuard.shouldRedirect(authState, state);
+          } catch (error, stackTrace) {
+            debugPrint('Router redirect error: $error');
+            debugPrint('Stack trace: $stackTrace');
+            return AppRoutes.signIn;
           }
         },
         routes: [
           // Splash Route
           GoRoute(
-            path: splash,
+            path: AppRoutes.splash,
             name: 'splash',
             builder: (context, state) => BlocProvider(
-              create: (_) => SplashBloc(),
+              create: (_) => getIt<SplashBloc>(),
               child: const SplashPage(),
             ),
           ),
 
           // Onboarding Route
           GoRoute(
-            path: onboarding,
+            path: AppRoutes.onboarding,
             name: 'onboarding',
             builder: (context, state) => const OnboardingPage(),
           ),
 
           // Auth Routes
           GoRoute(
-            path: signIn,
+            path: AppRoutes.signIn,
             name: 'signIn',
             builder: (context, state) => const SignInPage(),
           ),
           GoRoute(
-            path: signUp,
+            path: AppRoutes.signUp,
             name: 'signUp',
             builder: (context, state) => const SignUpPage(),
           ),
 
           // Main App Routes
           GoRoute(
-            path: home,
+            path: AppRoutes.home,
             name: 'home',
             builder: (context, state) => BlocProvider(
               create: (_) => getIt<HomeBloc>(),
@@ -113,7 +110,7 @@ class AppRouter {
 
           // Recording Detail Route with parameter
           GoRoute(
-            path: '$recordingDetail/:id',
+            path: '${AppRoutes.recordingDetail}/:id',
             name: 'recordingDetail',
             builder: (context, state) {
               // final id = state.pathParameters['id']!;
@@ -124,7 +121,7 @@ class AppRouter {
 
           // Settings Route
           GoRoute(
-            path: settings,
+            path: AppRoutes.settings,
             name: 'settings',
             builder: (context, state) {
               // TODO: Implement SettingsPage
@@ -134,7 +131,7 @@ class AppRouter {
 
           // Profile Route
           GoRoute(
-            path: profile,
+            path: AppRoutes.profile,
             name: 'profile',
             builder: (context, state) {
               // TODO: Implement ProfilePage
@@ -144,7 +141,7 @@ class AppRouter {
 
           // Tags Route
           GoRoute(
-            path: tags,
+            path: AppRoutes.tags,
             name: 'tags',
             builder: (context, state) {
               // TODO: Implement TagsPage
@@ -154,7 +151,7 @@ class AppRouter {
 
           // Search Route
           GoRoute(
-            path: search,
+            path: AppRoutes.search,
             name: 'search',
             builder: (context, state) {
               // TODO: Implement SearchPage
@@ -164,7 +161,7 @@ class AppRouter {
 
           // Recording Player Route
           GoRoute(
-            path: recordingPlayer,
+            path: AppRoutes.recordingPlayer,
             name: 'recordingPlayer',
             builder: (context, state) {
               // TODO: Implement RecordingPlayerPage
@@ -174,7 +171,7 @@ class AppRouter {
 
           // Cloud Sync Route
           GoRoute(
-            path: cloudSync,
+            path: AppRoutes.cloudSync,
             name: 'cloudSync',
             builder: (context, state) {
               // TODO: Implement CloudSyncPage
@@ -182,8 +179,15 @@ class AppRouter {
             },
           ),
         ],
-        errorBuilder: (context, state) => Scaffold(
-          body: Center(
+        errorBuilder: (context, state) => _buildErrorPage(context, state, authBloc),
+      );
+
+  static Widget _buildErrorPage(BuildContext context, GoRouterState state, AuthBloc authBloc) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -192,19 +196,72 @@ class AppRouter {
                   size: 64,
                   color: Colors.red,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),
                 Text(
-                  'Page not found: ${state.uri}',
-                  style: const TextStyle(fontSize: 18),
+                  'Oops! Something went wrong',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                  textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () => context.go(home),
-                  child: const Text('Go Home'),
+                Text(
+                  _getErrorMessage(state),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 32),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: () => _handleErrorRecovery(context, authBloc),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Retry'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => context.go(_getSafeRoute(authBloc.state)),
+                      icon: const Icon(Icons.home),
+                      label: const Text('Go Home'),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
+
+  static String _getErrorMessage(GoRouterState state) {
+    if (state.error != null) {
+      return 'Error: ${state.error.toString()}';
+    }
+
+    final uri = state.uri.toString();
+    if (uri.contains('404') || uri.contains('not-found')) {
+      return 'The page you\'re looking for doesn\'t exist.';
+    }
+
+    return 'Page not found: $uri';
+  }
+
+  static String _getSafeRoute(AuthState authState) {
+    switch (authState.status) {
+      case AuthStatus.authenticated:
+        return authState.shouldShowOnboarding ? AppRoutes.onboarding : AppRoutes.home;
+      case AuthStatus.unauthenticated:
+      case AuthStatus.error:
+        return AppRoutes.signIn;
+      case AuthStatus.initial:
+      case AuthStatus.loading:
+        return AppRoutes.splash;
+    }
+  }
+
+  static void _handleErrorRecovery(BuildContext context, AuthBloc authBloc) {
+    AuthNavigationGuard.resetTracking();
+
+    final safePath = _getSafeRoute(authBloc.state);
+    context.go(safePath);
+  }
 }

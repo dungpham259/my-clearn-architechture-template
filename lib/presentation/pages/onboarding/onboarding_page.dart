@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:voice_memory/presentation/navigation/app_router.dart';
+import 'package:voice_memory/presentation/navigation/auth_navigation_guard.dart';
 
 class OnboardingPage extends StatelessWidget {
   const OnboardingPage({super.key});
@@ -39,7 +39,7 @@ class OnboardingPage extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
-                    context.go(AppRouter.signIn);
+                    context.go(AppRoutes.signIn);
                   },
                   child: const Text('Bắt đầu'),
                 ),
@@ -47,7 +47,7 @@ class OnboardingPage extends StatelessWidget {
               SizedBox(height: 16.h),
               TextButton(
                 onPressed: () {
-                  context.go(AppRouter.home);
+                  context.go(AppRoutes.home);
                 },
                 child: const Text('Dùng thử mà không cần đăng ký'),
               ),

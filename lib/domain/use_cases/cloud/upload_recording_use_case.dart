@@ -1,7 +1,9 @@
+import 'package:injectable/injectable.dart';
 import 'package:voice_memory/app_core/use_case/use_case.dart';
 import 'package:voice_memory/domain/entities/audio_recording.dart';
 import 'package:voice_memory/domain/repositories/cloud_repository.dart';
 
+@lazySingleton
 class UploadRecordingUseCase implements UseCase<String, AudioRecording> {
   final CloudRepository repository;
 
