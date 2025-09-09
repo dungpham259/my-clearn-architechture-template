@@ -51,12 +51,18 @@ extension SplashEventPatterns on SplashEvent {
   @optionalTypeArgs
   TResult maybeMap<TResult extends Object?>({
     TResult Function(SplashStarted value)? started,
+    TResult Function(NavigateToHome value)? navigateToHome,
+    TResult Function(NavigateToSignIn value)? navigateToSignIn,
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case SplashStarted() when started != null:
         return started(_that);
+      case NavigateToHome() when navigateToHome != null:
+        return navigateToHome(_that);
+      case NavigateToSignIn() when navigateToSignIn != null:
+        return navigateToSignIn(_that);
       case _:
         return orElse();
     }
@@ -78,11 +84,17 @@ extension SplashEventPatterns on SplashEvent {
   @optionalTypeArgs
   TResult map<TResult extends Object?>({
     required TResult Function(SplashStarted value) started,
+    required TResult Function(NavigateToHome value) navigateToHome,
+    required TResult Function(NavigateToSignIn value) navigateToSignIn,
   }) {
     final _that = this;
     switch (_that) {
       case SplashStarted():
         return started(_that);
+      case NavigateToHome():
+        return navigateToHome(_that);
+      case NavigateToSignIn():
+        return navigateToSignIn(_that);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -103,11 +115,17 @@ extension SplashEventPatterns on SplashEvent {
   @optionalTypeArgs
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(SplashStarted value)? started,
+    TResult? Function(NavigateToHome value)? navigateToHome,
+    TResult? Function(NavigateToSignIn value)? navigateToSignIn,
   }) {
     final _that = this;
     switch (_that) {
       case SplashStarted() when started != null:
         return started(_that);
+      case NavigateToHome() when navigateToHome != null:
+        return navigateToHome(_that);
+      case NavigateToSignIn() when navigateToSignIn != null:
+        return navigateToSignIn(_that);
       case _:
         return null;
     }
@@ -128,12 +146,18 @@ extension SplashEventPatterns on SplashEvent {
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? started,
+    TResult Function()? navigateToHome,
+    TResult Function()? navigateToSignIn,
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case SplashStarted() when started != null:
         return started();
+      case NavigateToHome() when navigateToHome != null:
+        return navigateToHome();
+      case NavigateToSignIn() when navigateToSignIn != null:
+        return navigateToSignIn();
       case _:
         return orElse();
     }
@@ -155,11 +179,17 @@ extension SplashEventPatterns on SplashEvent {
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
     required TResult Function() started,
+    required TResult Function() navigateToHome,
+    required TResult Function() navigateToSignIn,
   }) {
     final _that = this;
     switch (_that) {
       case SplashStarted():
         return started();
+      case NavigateToHome():
+        return navigateToHome();
+      case NavigateToSignIn():
+        return navigateToSignIn();
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -180,11 +210,17 @@ extension SplashEventPatterns on SplashEvent {
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? started,
+    TResult? Function()? navigateToHome,
+    TResult? Function()? navigateToSignIn,
   }) {
     final _that = this;
     switch (_that) {
       case SplashStarted() when started != null:
         return started();
+      case NavigateToHome() when navigateToHome != null:
+        return navigateToHome();
+      case NavigateToSignIn() when navigateToSignIn != null:
+        return navigateToSignIn();
       case _:
         return null;
     }
@@ -208,6 +244,46 @@ class SplashStarted implements SplashEvent {
   @override
   String toString() {
     return 'SplashEvent.started()';
+  }
+}
+
+/// @nodoc
+
+class NavigateToHome implements SplashEvent {
+  const NavigateToHome();
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is NavigateToHome);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() {
+    return 'SplashEvent.navigateToHome()';
+  }
+}
+
+/// @nodoc
+
+class NavigateToSignIn implements SplashEvent {
+  const NavigateToSignIn();
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is NavigateToSignIn);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() {
+    return 'SplashEvent.navigateToSignIn()';
   }
 }
 

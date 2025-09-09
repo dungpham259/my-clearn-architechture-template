@@ -1,32 +1,28 @@
 import 'dart:async';
 
-import 'package:voice_memory/app_core/bases/base_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:voice_memory/app_core/bases/base_bloc.dart';
 import 'package:voice_memory/app_core/exception/app_exception.dart';
 import 'package:voice_memory/domain/repositories/auth_repository.dart';
 import 'package:voice_memory/presentation/globals/global_states/auth/auth_event.dart';
 import 'package:voice_memory/presentation/globals/global_states/auth/auth_state.dart';
 
-class AuthBloc extends BaseCubit<AuthState> {
+class AuthBloc extends BaseBloc<AuthEvent, AuthState> {
   final AuthRepository _authRepository;
   StreamSubscription<dynamic>? _authStateSubscription;
 
   AuthBloc({required AuthRepository authRepository})
       : _authRepository = authRepository,
         super(const AuthState()) {
+    on<CheckAuthStatus>(_onCheckAuthStatus);
+    on<SignInWithEmail>(_onSignInWithEmail);
+    on<SignInWithGoogle>(_onSignInWithGoogle);
+    on<SignUpWithEmail>(_onSignUpWithEmail);
+    on<SignOut>(_onSignOut);
+    on<UserChanged>(_onUserChanged);
+    on<ResetPassword>(_onResetPassword);
+    on<UpdateProfile>(_onUpdateProfile);
     _init();
-  }
-
-  void add(AuthEvent event) {
-    event.when(
-      checkAuthStatus: _onCheckAuthStatus,
-      signInWithEmail: _onSignInWithEmail,
-      signInWithGoogle: _onSignInWithGoogle,
-      signUpWithEmail: _onSignUpWithEmail,
-      signOut: _onSignOut,
-      userChanged: _onUserChanged,
-      resetPassword: _onResetPassword,
-      updateProfile: _onUpdateProfile,
-    );
   }
 
   void _init() {
@@ -36,7 +32,7 @@ class AuthBloc extends BaseCubit<AuthState> {
     add(const AuthEvent.checkAuthStatus());
   }
 
-  Future<void> _onCheckAuthStatus() async {
+  Future<void> _onCheckAuthStatus(CheckAuthStatus event, Emitter<AuthState> emit) async {
     emit(state.copyWith(status: AuthStatus.loading));
 
     try {
@@ -59,11 +55,11 @@ class AuthBloc extends BaseCubit<AuthState> {
     }
   }
 
-  Future<void> _onSignInWithEmail(String email, String password) async {
+  Future<void> _onSignInWithEmail(SignInWithEmail event, Emitter<AuthState> emit) async {
     emit(state.copyWith(status: AuthStatus.loading));
 
     try {
-      final result = await _authRepository.signInWithEmail(email, password);
+      final result = await _authRepository.signInWithEmail(event.email, event.password);
       result.fold(
         (error) => emit(state.copyWith(
           status: AuthStatus.error,
@@ -82,7 +78,7 @@ class AuthBloc extends BaseCubit<AuthState> {
     }
   }
 
-  Future<void> _onSignInWithGoogle() async {
+  Future<void> _onSignInWithGoogle(SignInWithGoogle event, Emitter<AuthState> emit) async {
     emit(state.copyWith(status: AuthStatus.loading));
 
     try {
@@ -105,11 +101,11 @@ class AuthBloc extends BaseCubit<AuthState> {
     }
   }
 
-  Future<void> _onSignUpWithEmail(String email, String password, String displayName) async {
+  Future<void> _onSignUpWithEmail(SignUpWithEmail event, Emitter<AuthState> emit) async {
     emit(state.copyWith(status: AuthStatus.loading));
 
     try {
-      final result = await _authRepository.signUpWithEmail(email, password, displayName);
+      final result = await _authRepository.signUpWithEmail(event.email, event.password, event.displayName);
       result.fold(
         (error) => emit(state.copyWith(
           status: AuthStatus.error,
@@ -128,7 +124,7 @@ class AuthBloc extends BaseCubit<AuthState> {
     }
   }
 
-  Future<void> _onSignOut() async {
+  Future<void> _onSignOut(SignOut event, Emitter<AuthState> emit) async {
     emit(state.copyWith(status: AuthStatus.loading));
 
     try {
@@ -151,11 +147,11 @@ class AuthBloc extends BaseCubit<AuthState> {
     }
   }
 
-  void _onUserChanged(user) {
-    if (user != null) {
+  void _onUserChanged(UserChanged event, Emitter<AuthState> emit) {
+    if (event.user != null) {
       emit(state.copyWith(
         status: AuthStatus.authenticated,
-        user: user,
+        user: event.user,
         error: null,
       ));
     } else {
@@ -167,9 +163,9 @@ class AuthBloc extends BaseCubit<AuthState> {
     }
   }
 
-  Future<void> _onResetPassword(String email) async {
+  Future<void> _onResetPassword(ResetPassword event, Emitter<AuthState> emit) async {
     try {
-      await _authRepository.resetPassword(email);
+      await _authRepository.resetPassword(event.email);
     } catch (e) {
       emit(state.copyWith(
         status: AuthStatus.error,
@@ -178,11 +174,11 @@ class AuthBloc extends BaseCubit<AuthState> {
     }
   }
 
-  Future<void> _onUpdateProfile(String? displayName, String? photoUrl) async {
+  Future<void> _onUpdateProfile(UpdateProfile event, Emitter<AuthState> emit) async {
     try {
       await _authRepository.updateProfile(
-        displayName: displayName,
-        photoUrl: photoUrl,
+        displayName: event.displayName,
+        photoUrl: event.photoUrl,
       );
     } catch (e) {
       emit(state.copyWith(

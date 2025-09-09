@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:voice_memory/app_core/bases/base_cubit.dart';
-import 'package:voice_memory/app_core/exception/app_exception.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:voice_memory/app_core/bases/base_bloc.dart';
 import 'package:voice_memory/presentation/globals/global_states/system/system_event.dart';
 import 'package:voice_memory/presentation/globals/global_states/system/system_state.dart';
 
-class SystemBloc extends BaseCubit<SystemState> {
+class SystemBloc extends BaseBloc<SystemEvent, SystemState> {
   SystemBloc({
     ThemeMode? themeMode,
     Locale? locale,
@@ -14,18 +14,12 @@ class SystemBloc extends BaseCubit<SystemState> {
           themeMode: themeMode ?? ThemeMode.system,
           locale: locale ?? const Locale('vi', 'VN'),
         )) {
-    // Don't call superclass methods in constructor to avoid circular dependency
-  }
-
-  void add(SystemEvent event) {
-    event.when(
-      themeChanged: _onThemeChanged,
-      languageChanged: _onLanguageChanged,
-      errorOccurred: _onErrorOccurred,
-      resetAction: _onResetAction,
-      handleCommonCase: _onHandleCommonCase,
-      updateAppActive: _onUpdateAppActive,
-    );
+    on<SystemThemeChanged>(_onThemeChanged);
+    on<SystemLanguageChanged>(_onLanguageChanged);
+    on<SystemErrorOccurred>(_onErrorOccurred);
+    on<SystemEventResetAction>(_onResetAction);
+    on<SystemEventHandleCommonCase>(_onHandleCommonCase);
+    on<SystemEventUpdateAppActive>(_onUpdateAppActive);
   }
 
   @override
@@ -50,32 +44,32 @@ class SystemBloc extends BaseCubit<SystemState> {
     ));
   }
 
-  Future<void> _onThemeChanged(ThemeMode themeMode) async {
+  Future<void> _onThemeChanged(SystemThemeChanged event, Emitter<SystemState> emit) async {
     emit(state.copyWith(
-      themeMode: themeMode,
-      action: SystemStateActionChangeTheme(themeMode: themeMode),
+      themeMode: event.themeMode,
+      action: SystemStateActionChangeTheme(themeMode: event.themeMode),
     ));
   }
 
-  Future<void> _onLanguageChanged(Locale locale) async {
+  Future<void> _onLanguageChanged(SystemLanguageChanged event, Emitter<SystemState> emit) async {
     emit(state.copyWith(
-      locale: locale,
-      action: SystemStateActionChangeLanguage(locale: locale),
+      locale: event.locale,
+      action: SystemStateActionChangeLanguage(locale: event.locale),
     ));
   }
 
-  Future<void> _onErrorOccurred(AppException error) async {
-    emit(state.copyWith(error: error));
+  Future<void> _onErrorOccurred(SystemErrorOccurred event, Emitter<SystemState> emit) async {
+    emit(state.copyWith(error: event.error));
   }
 
-  void _onResetAction() {
+  void _onResetAction(SystemEventResetAction event, Emitter<SystemState> emit) {
     emit(state.copyWith(action: null));
   }
 
-  Future<void> _onHandleCommonCase(SystemEventCommonCaseType type) async {
+  Future<void> _onHandleCommonCase(SystemEventHandleCommonCase event, Emitter<SystemState> emit) async {
     try {
-      if (type is SystemEventCommonCaseOnShowLoading) {
-        _onHandleShowLoading(type);
+      if (event.type is SystemEventCommonCaseOnShowLoading) {
+        _onHandleShowLoading(event.type as SystemEventCommonCaseOnShowLoading, emit);
       }
     } finally {
       // Auto reset action after handling
@@ -85,13 +79,13 @@ class SystemBloc extends BaseCubit<SystemState> {
     }
   }
 
-  void _onHandleShowLoading(SystemEventCommonCaseOnShowLoading event) {
+  void _onHandleShowLoading(SystemEventCommonCaseOnShowLoading event, Emitter<SystemState> emit) {
     emit(state.copyWith(
       action: SystemStateActionShowLoading(isShow: event.isShow),
     ));
   }
 
-  void _onUpdateAppActive(bool isActive) {
-    emit(state.copyWith(isAppActive: isActive));
+  void _onUpdateAppActive(SystemEventUpdateAppActive event, Emitter<SystemState> emit) {
+    emit(state.copyWith(isAppActive: event.isActive));
   }
 }

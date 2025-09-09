@@ -4,8 +4,8 @@ import 'package:voice_memory/app_core/exception/app_exception.dart';
 import 'package:voice_memory/presentation/globals/global_states/system/system_bloc.dart';
 import 'package:voice_memory/presentation/globals/global_states/system/system_event.dart';
 
-abstract class BaseCubit<State> extends Cubit<State> {
-  BaseCubit(super.initialState);
+abstract class BaseBloc<Event, State> extends Bloc<Event, State> {
+  BaseBloc(super.initialState);
 
   bool _isDisposed = false;
   SystemBloc? _systemBloc;
@@ -22,11 +22,11 @@ abstract class BaseCubit<State> extends Cubit<State> {
   }
 
   @override
-  void emit(State state) {
+  void add(Event event) {
     if (_isDisposed) {
       return;
     }
-    super.emit(state);
+    super.add(event);
   }
 
   @override
